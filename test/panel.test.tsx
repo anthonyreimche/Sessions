@@ -31,6 +31,11 @@ function setup(open?: { folders: string[]; photos?: string[] }) {
 
 const idOf = (rig: Rig, relPath: string) => rig.catalog.getState().photos.find((p) => p.relPath === relPath)!.id;
 const button = (name: string | RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;
+const row = (folder: string) => {
+  const found = button(new RegExp(`^${folder}`)).closest<HTMLElement>("[data-kit='ListRow']");
+  if (!found) throw new Error(`no ${folder} list row`);
+  return found;
+};
 
 describe("SessionPanel", () => {
   it("offers a new session, named for today, with no project open", () => {
@@ -47,6 +52,17 @@ describe("SessionPanel", () => {
     fireEvent.click(button("New session…"));
     await flush();
     expect(screen.getByText("A folder can't be named that.")).toBeTruthy();
+  });
+
+  it("says the problem in the kit's secondary text, so Larger text reaches it", async () => {
+    setup();
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "a:b" } });
+    fireEvent.click(button("New session…"));
+    await flush();
+    const line = screen.getByText("A folder can't be named that.");
+    expect(line.getAttribute("data-kit")).toBe("Text");
+    expect(line.getAttribute("data-tone")).toBe("secondary");
+    expect(line.getAttribute("style")).toBeNull();
   });
 
   it("makes and opens a session in the folder picked", async () => {
@@ -75,9 +91,21 @@ describe("SessionPanel", () => {
     expect(button(/^Trash/).textContent).toBe("Trash0");
     fireEvent.click(button(/^Selects/));
     expect(rig.ui.getState().activeFolder).toBe("Selects");
-    expect(button(/^Selects/).getAttribute("aria-pressed")).toBe("true");
+    expect(row("Selects").dataset.selected).toBe("true");
+    expect(row("Capture").dataset.selected).toBe("false");
     fireEvent.click(button(/^Selects/));
     expect(rig.ui.getState().activeFolder).toBeNull();
+    expect(row("Selects").dataset.selected).toBe("false");
+  });
+
+  it("draws the folders as core list rows, the folder as the label and its count as the detail", () => {
+    setup({ folders: FOLDERS, photos: ["Capture/a.NEF"] });
+    const list = screen.getByRole("list", { name: "Session folders" });
+    expect(list.dataset.kit).toBe("List");
+    const rows = [...list.querySelectorAll<HTMLElement>("[data-kit='ListRow']")];
+    expect(rows.map((r) => r.querySelector("[data-part='label']")?.textContent)).toEqual(FOLDERS);
+    expect(rows.map((r) => r.querySelector("[data-part='detail']")?.textContent)).toEqual(["1", "0", "0", "0"]);
+    expect(list.querySelector("[data-variant]")).toBeNull();
   });
 
   it("empties the Trash once it holds photos", async () => {

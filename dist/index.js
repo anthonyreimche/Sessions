@@ -54,56 +54,51 @@ function m() {
 }
 var h = () => /^win/i.test(navigator.platform) ? "Recycle Bin" : "Trash";
 function g({ sessions: t }) {
-	let { Button: n, TextInput: r, Field: a, Section: s, Stack: c, tokens: l } = f.ui, { useCatalogStore: u, useProjectStore: p, useUIStore: g } = f.stores, _ = p((e) => e.tree), v = p((e) => e.root !== null), y = u((e) => e.photos), b = g((e) => e.activeFolder), [x, S] = d.useState(m), [C, w] = d.useState(null), [T, E] = d.useState(!1), D = i(_), O = (e) => y.filter((t) => o(t.folder, e)).length, k = async (e) => {
-		E(!0), w(null);
+	let { Button: n, TextInput: r, Field: a, Section: s, Stack: c, List: l, ListRow: u, Text: p } = f.ui, { useCatalogStore: g, useProjectStore: _, useUIStore: v } = f.stores, y = _((e) => e.tree), b = _((e) => e.root !== null), x = g((e) => e.photos), S = v((e) => e.activeFolder), [C, w] = d.useState(m), [T, E] = d.useState(null), [D, O] = d.useState(!1), k = i(y), A = (e) => x.filter((t) => o(t.folder, e)).length, j = async (e) => {
+		O(!0), E(null);
 		try {
-			w(await e() ?? null);
+			E(await e() ?? null);
 		} finally {
-			E(!1);
+			O(!1);
 		}
-	}, A = D ? O(D.trash) : 0;
-	return /* @__PURE__ */ d.createElement("div", { style: { padding: 12 } }, /* @__PURE__ */ d.createElement(c, { gap: 12 }, D && /* @__PURE__ */ d.createElement(s, {
+	}, M = k ? A(k.trash) : 0;
+	return /* @__PURE__ */ d.createElement("div", { style: { padding: 12 } }, /* @__PURE__ */ d.createElement(c, { gap: 12 }, k && /* @__PURE__ */ d.createElement(s, {
 		title: "Session",
 		right: /* @__PURE__ */ d.createElement(n, {
 			variant: "ghost",
 			size: "sm",
-			disabled: T || A === 0 || !f.project.canTrashPhotos(),
-			onClick: () => void k(() => t.emptyTrash()),
-			title: `Send the photos in ${D.trash} to the ${h()}`
+			disabled: D || M === 0 || !f.project.canTrashPhotos(),
+			onClick: () => void j(() => t.emptyTrash()),
+			title: `Send the photos in ${k.trash} to the ${h()}`
 		}, "Empty Trash")
-	}, /* @__PURE__ */ d.createElement(c, { gap: 4 }, e.map((e) => {
-		let r = D[e];
-		return /* @__PURE__ */ d.createElement(n, {
+	}, /* @__PURE__ */ d.createElement(l, { ariaLabel: "Session folders" }, e.map((e) => {
+		let n = k[e];
+		return /* @__PURE__ */ d.createElement(u, {
 			key: e,
-			variant: "ghost",
-			size: "sm",
-			full: !0,
-			active: b === r,
+			label: n,
+			detail: A(n).toLocaleString(),
+			selected: S === n,
 			onClick: () => t.showFolder(e),
-			title: b === r ? "Show the whole session" : `Show only ${r} in the grid`,
-			style: { justifyContent: "space-between" }
-		}, /* @__PURE__ */ d.createElement("span", null, r), /* @__PURE__ */ d.createElement("span", { style: { color: l.textMuted } }, O(r).toLocaleString()));
-	}))), v && !D && /* @__PURE__ */ d.createElement(s, { title: "This project" }, /* @__PURE__ */ d.createElement(n, {
+			title: S === n ? "Show the whole session" : `Show only ${n} in the grid`
+		});
+	}))), b && !k && /* @__PURE__ */ d.createElement(s, { title: "This project" }, /* @__PURE__ */ d.createElement(n, {
 		size: "sm",
 		full: !0,
-		disabled: T,
-		onClick: () => void k(() => t.makeSession()),
+		disabled: D,
+		onClick: () => void j(() => t.makeSession()),
 		title: "Adds Capture, Selects, Output and Trash folders to this project. Nothing is moved."
 	}, "Make this a session")), /* @__PURE__ */ d.createElement(s, { title: "New session" }, /* @__PURE__ */ d.createElement(c, { gap: 6 }, /* @__PURE__ */ d.createElement(a, { label: "Name" }, /* @__PURE__ */ d.createElement(r, {
-		value: x,
-		onChange: S,
+		value: C,
+		onChange: w,
 		"aria-label": "Name",
 		spellCheck: !1
 	})), /* @__PURE__ */ d.createElement(n, {
 		size: "sm",
 		full: !0,
-		disabled: T,
-		onClick: () => void k(() => t.create(x)),
+		disabled: D,
+		onClick: () => void j(() => t.create(C)),
 		title: "Choose the folder to make the session in. It opens once it's made."
-	}, "New session…"), C && /* @__PURE__ */ d.createElement("div", { style: {
-		color: l.textSecondary,
-		fontSize: 11
-	} }, C)))));
+	}, "New session…"), T && /* @__PURE__ */ d.createElement(p, { tone: "secondary" }, T)))));
 }
 //#endregion
 //#region src/session.ts

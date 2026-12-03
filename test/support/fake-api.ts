@@ -13,6 +13,8 @@ import type {
   GridFilterContribution,
   GridMenuItemContribution,
   KeyActionContribution,
+  ListProps,
+  ListRowProps,
   NoticeOptions,
   PanelContribution,
   RowProps,
@@ -20,6 +22,7 @@ import type {
   SectionProps,
   StackProps,
   TextInputProps,
+  TextProps,
 } from "../../src/safelight";
 import { EXTENSION_ID } from "../../src/session";
 
@@ -184,8 +187,17 @@ export function fakeApi(): Rig {
   const Field = ({ label, children }: FieldProps) => el("label", null, label, children);
   const Section = ({ title, right, children }: SectionProps) =>
     el("section", { "aria-label": typeof title === "string" ? title : undefined }, el("h3", null, title), right, children);
+  const Text = ({ tone = "primary", size = "sm", children }: TextProps) =>
+    el("span", { "data-kit": "Text", "data-tone": tone, "data-size": size }, children);
   const Row = ({ children }: RowProps) => el("div", null, children);
   const Stack = ({ children, style }: StackProps) => el("div", { style }, children);
+  const List = ({ children, ariaLabel }: ListProps) => el("ol", { "data-kit": "List", "aria-label": ariaLabel }, children);
+  const ListRow = ({ label, detail, selected = false, type = "button", ...rest }: ListRowProps) =>
+    el(
+      "li",
+      { "data-kit": "ListRow", "data-selected": String(selected) },
+      el("button", { ...rest, type }, el("span", { "data-part": "label" }, label), el("span", { "data-part": "detail" }, detail)),
+    );
 
   const members = {
     version: 1,
@@ -234,11 +246,14 @@ export function fakeApi(): Rig {
     ui: {
       notify,
       Button,
+      List,
+      ListRow,
       TextInput,
       Field,
       Section,
       Row,
       Stack,
+      Text,
       tokens: { textMuted: "var(--color-text-muted)", textSecondary: "var(--color-text-secondary)", danger: "var(--color-danger)" },
     },
   };

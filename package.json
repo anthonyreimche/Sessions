@@ -1,7 +1,7 @@
 {
   "name": "safelight-sessions",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sessions extension for Safelight: Capture, Selects, Output and Trash folders for a shoot.",
   "license": "GPL-3.0-or-later",
   "type": "module",

@@ -139,7 +139,7 @@ export function createSessions(api: SafelightAPI): Sessions {
       const parent = await api.project.pickDirectory(PICKER_ID);
       if (!parent) return null;
       try {
-        for await (const key of (parent as unknown as { keys(): AsyncIterable<string> }).keys()) {
+        for await (const key of parent.keys()) {
           if (key.toLowerCase() === clean.toLowerCase()) return `${parent.name} already has a folder named ${key}.`;
         }
         const dir = await parent.getDirectoryHandle(clean, { create: true });

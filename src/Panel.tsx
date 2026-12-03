@@ -16,7 +16,7 @@ function today(): string {
 const binName = () => (/^win/i.test(navigator.platform) ? "Recycle Bin" : "Trash");
 
 export function SessionPanel({ sessions }: { sessions: Sessions }) {
-  const { Button, TextInput, Field, Section, Stack, tokens } = api.ui;
+  const { Button, TextInput, Field, Section, Stack, List, ListRow, Text } = api.ui;
   const { useCatalogStore, useProjectStore, useUIStore } = api.stores;
   const tree = useProjectStore((s) => s.tree);
   const open = useProjectStore((s) => s.root !== null);
@@ -59,26 +59,21 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
               </Button>
             }
           >
-            <Stack gap={4}>
+            <List ariaLabel="Session folders">
               {ROLES.map((role) => {
                 const rel = folders[role];
                 return (
-                  <Button
+                  <ListRow
                     key={role}
-                    variant="ghost"
-                    size="sm"
-                    full
-                    active={active === rel}
+                    label={rel}
+                    detail={count(rel).toLocaleString()}
+                    selected={active === rel}
                     onClick={() => sessions.showFolder(role)}
                     title={active === rel ? "Show the whole session" : `Show only ${rel} in the grid`}
-                    style={{ justifyContent: "space-between" }}
-                  >
-                    <span>{rel}</span>
-                    <span style={{ color: tokens.textMuted }}>{count(rel).toLocaleString()}</span>
-                  </Button>
+                  />
                 );
               })}
-            </Stack>
+            </List>
           </Section>
         )}
         {open && !folders && (
@@ -108,7 +103,7 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
             >
               New session…
             </Button>
-            {problem && <div style={{ color: tokens.textSecondary, fontSize: 11 }}>{problem}</div>}
+            {problem && <Text tone="secondary">{problem}</Text>}
           </Stack>
         </Section>
       </Stack>

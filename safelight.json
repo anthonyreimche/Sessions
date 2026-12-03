@@ -1,7 +1,7 @@
 {
   "id": "sessions",
   "name": "Sessions",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lay a project out as a session for a studio shoot or a trip: Capture, Selects, Output and Trash folders. Move picks to Selects and rejects to the session's Trash with a key, empty the Trash to the Recycle Bin when you're sure, and keep Trash and Output out of the grid until you open them. Export saves into Output and Card Ingest copies into Capture while a session is open.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
