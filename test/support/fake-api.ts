@@ -62,6 +62,8 @@ export function fakeDir(name: string, ...subfolders: string[]): FakeDir {
 
 export interface Rig {
   api: SafelightAPI;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
   panels: PanelContribution[];
   menu: GridMenuItemContribution[];
   keys: KeyActionContribution[];
@@ -99,7 +101,16 @@ function photoAt(path: string, copyOf?: string): CatalogPhoto {
   } as unknown as CatalogPhoto;
 }
 
-export function fakeApi(): Rig {
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+export function fakeApi({ language = "en", messages = {} as Readonly<Record<string, string>> } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const panels: PanelContribution[] = [];
   const menu: GridMenuItemContribution[] = [];
   const keys: KeyActionContribution[] = [];
@@ -207,6 +218,13 @@ export function fakeApi(): Rig {
     registerGridMenuItem: (c: GridMenuItemContribution) => void menu.push(c),
     registerKeybinding: (c: KeyActionContribution) => void keys.push(c),
     registerGridFilter: (c: GridFilterContribution) => void filters.set(c.id, c),
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     stores: { useCatalogStore: catalog, useProjectStore: projectStore, useUIStore: ui },
     catalog: {
       targetIds: () => [...catalog.getState().selectedIds],
@@ -273,6 +291,7 @@ export function fakeApi(): Rig {
 
   return {
     api: strict(members, "api") as unknown as SafelightAPI,
+    asked,
     panels,
     menu,
     keys,

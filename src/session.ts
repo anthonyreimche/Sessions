@@ -39,8 +39,6 @@ export interface Sessions {
   dispose(): void;
 }
 
-const photos = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
-
 export function createSessions(api: SafelightAPI): Sessions {
   const { useCatalogStore, useProjectStore, useUIStore } = api.stores;
   const folders = () => sessionFolders(useProjectStore.getState().tree);
@@ -111,8 +109,14 @@ export function createSessions(api: SafelightAPI): Sessions {
       if (stayed.length === 0) return;
       const message =
         stayed.length === 1
-          ? `1 photo stayed where it was: ${dest} already has a photo named ${stayed[0].filename}.`
-          : `${photos(stayed.length)} stayed where they were: ${dest} already has photos of the same names.`;
+          ? api.i18n.t("1 photo stayed where it was: {folder} already has a photo named {name}.", {
+              folder: dest,
+              name: stayed[0].filename,
+            })
+          : api.i18n.t("{count} photos stayed where they were: {folder} already has photos of the same names.", {
+              count: stayed.length,
+              folder: dest,
+            });
       api.ui.notify({ message, tone: "warning" });
     },
 
@@ -133,14 +137,14 @@ export function createSessions(api: SafelightAPI): Sessions {
     },
 
     async create(name) {
-      const problem = sessionNameProblem(name);
+      const problem = sessionNameProblem(name, (key) => api.i18n.t(key));
       if (problem) return problem;
       const clean = name.trim();
       const parent = await api.project.pickDirectory(PICKER_ID);
       if (!parent) return null;
       try {
         for await (const key of parent.keys()) {
-          if (key.toLowerCase() === clean.toLowerCase()) return `${parent.name} already has a folder named ${key}.`;
+          if (key.toLowerCase() === clean.toLowerCase()) return api.i18n.t("{parent} already has a folder named {name}.", { parent: parent.name, name: key });
         }
         const dir = await parent.getDirectoryHandle(clean, { create: true });
         for (const role of ROLES) await dir.getDirectoryHandle(DEFAULT_NAMES[role], { create: true });
@@ -148,7 +152,7 @@ export function createSessions(api: SafelightAPI): Sessions {
         return null;
       } catch (e) {
         console.error("[sessions] couldn't make the session folder:", e);
-        return `Couldn't make ${clean} in ${parent.name}.`;
+        return api.i18n.t("Couldn't make {name} in {parent}.", { name: clean, parent: parent.name });
       }
     },
 

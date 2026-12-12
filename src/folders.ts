@@ -56,11 +56,13 @@ export function hiddenInGrid(folder: string, folders: SessionFolders | null, act
 
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
 
-export function sessionNameProblem(name: string): string | null {
+/** Why `name` can't name a session, in the words `t` gives (English without
+ *  one), or null when it can. */
+export function sessionNameProblem(name: string, t: (key: string) => string = (key) => key): string | null {
   const trimmed = name.trim();
-  if (!trimmed) return "Give the session a name.";
+  if (!trimmed) return t("Give the session a name.");
   if (/[<>:"/\\|?*\u0000-\u001f]/.test(trimmed) || trimmed.endsWith(".") || RESERVED.test(trimmed)) {
-    return "A folder can't be named that.";
+    return t("A folder can't be named that.");
   }
   return null;
 }

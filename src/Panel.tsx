@@ -7,13 +7,18 @@ import { ROLES, sessionFolders, within } from "./folders";
 import { api, React } from "./rt";
 import type { Sessions } from "./session";
 
-function today(): string {
+type Translate = (key: string, values?: Readonly<Record<string, string | number>>) => string;
+
+function today(t: Translate): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `Session ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return t("Session {date}", { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` });
 }
 
-const binName = () => (/^win/i.test(navigator.platform) ? "Recycle Bin" : "Trash");
+const emptyTrashTitle = (folder: string, t: Translate) =>
+  /^win/i.test(navigator.platform)
+    ? t("Send the photos in {folder} to the Recycle Bin", { folder })
+    : t("Send the photos in {folder} to the Trash", { folder });
 
 export function SessionPanel({ sessions }: { sessions: Sessions }) {
   const { Button, TextInput, Field, Section, Stack, List, ListRow, Text } = api.ui;
@@ -22,7 +27,8 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
   const open = useProjectStore((s) => s.root !== null);
   const photos = useCatalogStore((s) => s.photos);
   const active = useUIStore((s) => s.activeFolder);
-  const [name, setName] = React.useState(today);
+  const t = api.i18n.useT();
+  const [name, setName] = React.useState(() => today(t));
   const [problem, setProblem] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
@@ -46,20 +52,20 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
       <Stack gap={12}>
         {folders && (
           <Section
-            title="Session"
+            title={t("Session")}
             right={
               <Button
                 variant="ghost"
                 size="sm"
                 disabled={busy || trashCount === 0 || !api.project.canTrashPhotos()}
                 onClick={() => void run(() => sessions.emptyTrash())}
-                title={`Send the photos in ${folders.trash} to the ${binName()}`}
+                title={emptyTrashTitle(folders.trash, t)}
               >
-                Empty Trash
+                {t("Empty Trash")}
               </Button>
             }
           >
-            <List ariaLabel="Session folders">
+            <List ariaLabel={t("Session folders")}>
               {ROLES.map((role) => {
                 const rel = folders[role];
                 return (
@@ -69,7 +75,7 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
                     detail={count(rel).toLocaleString()}
                     selected={active === rel}
                     onClick={() => sessions.showFolder(role)}
-                    title={active === rel ? "Show the whole session" : `Show only ${rel} in the grid`}
+                    title={active === rel ? t("Show the whole session") : t("Show only {folder} in the grid", { folder: rel })}
                   />
                 );
               })}
@@ -77,31 +83,31 @@ export function SessionPanel({ sessions }: { sessions: Sessions }) {
           </Section>
         )}
         {open && !folders && (
-          <Section title="This project">
+          <Section title={t("This project")}>
             <Button
               size="sm"
               full
               disabled={busy}
               onClick={() => void run(() => sessions.makeSession())}
-              title="Adds Capture, Selects, Output and Trash folders to this project. Nothing is moved."
+              title={t("Adds Capture, Selects, Output and Trash folders to this project. Nothing is moved.")}
             >
-              Make this a session
+              {t("Make this a session")}
             </Button>
           </Section>
         )}
-        <Section title="New session">
+        <Section title={t("New session")}>
           <Stack gap={6}>
-            <Field label="Name">
-              <TextInput value={name} onChange={setName} aria-label="Name" spellCheck={false} />
+            <Field label={t("Name")}>
+              <TextInput value={name} onChange={setName} aria-label={t("Name")} spellCheck={false} />
             </Field>
             <Button
               size="sm"
               full
               disabled={busy}
               onClick={() => void run(() => sessions.create(name))}
-              title="Choose the folder to make the session in. It opens once it's made."
+              title={t("Choose the folder to make the session in. It opens once it's made.")}
             >
-              New session…
+              {t("New session…")}
             </Button>
             {problem && <Text tone="secondary">{problem}</Text>}
           </Stack>

@@ -44,6 +44,10 @@ const stop = api.variables.subscribe<SessionFolders>("sessions.folders", (s) => 
 
 Subscribe without registering, so the variable keeps the description Sessions gives it.
 
+## Languages
+
+From 1.1.0, on Safelight 3.2.11 or newer, the Session panel, its menu items and shortcuts and its messages follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. The session's folders keep their names, Capture, Selects, Output and Trash, in every language, because they are folders on disk.
+
 ## Install and develop
 
 ```bash
@@ -51,6 +55,6 @@ npm install
 npm run check    # typecheck, build, then test
 ```
 
-Needs Safelight 3.2.9 (`api.project.trashPhotos`). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
+Needs Safelight 3.2.11 (`api.project.trashPhotos` came in 3.2.9, translations in 3.2.11). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
 
 GPL-3.0-or-later.
